@@ -45,6 +45,7 @@ export default function ParticleBackground() {
     }
     window.addEventListener('mousemove', onMouseMove)
 
+    // Init particles
     const count = Math.min(Math.floor(window.innerWidth / 10), 130)
     particlesRef.current = Array.from({ length: count }, () => ({
       x: Math.random() * canvas.width,
@@ -66,8 +67,8 @@ export default function ParticleBackground() {
       const particles = particlesRef.current
       const mouse = mouseRef.current
 
-      particles.forEach((p:any) => {
-        
+      particles.forEach((p) => {
+        // Mouse repulsion
         const dx = p.x - mouse.x
         const dy = p.y - mouse.y
         const dist = Math.sqrt(dx * dx + dy * dy)
@@ -77,11 +78,11 @@ export default function ParticleBackground() {
           p.vy += (dy / dist) * force * 0.3
         }
 
-     
+        // Velocity damping
         p.vx *= 0.99
         p.vy *= 0.99
 
-      
+        // Clamp velocity
         const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy)
         if (speed > 1.5) {
           p.vx = (p.vx / speed) * 1.5
@@ -91,20 +92,21 @@ export default function ParticleBackground() {
         p.x += p.vx
         p.y += p.vy
 
-
+        // Wrap edges
         if (p.x < -10) p.x = canvas.width + 10
         if (p.x > canvas.width + 10) p.x = -10
         if (p.y < -10) p.y = canvas.height + 10
         if (p.y > canvas.height + 10) p.y = -10
 
+        // Pulsing opacity
         const pulse = Math.sin(frame * p.pulseSpeed + p.pulsePhase)
         const currentOpacity = p.opacity + pulse * 0.15
 
-       
+        // Draw dot with glow
         ctx.save()
         ctx.globalAlpha = Math.max(0, Math.min(1, currentOpacity))
 
-       
+        // Outer glow
         const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 4)
         glow.addColorStop(0, p.color)
         glow.addColorStop(1, 'transparent')
@@ -113,7 +115,7 @@ export default function ParticleBackground() {
         ctx.arc(p.x, p.y, p.size * 4, 0, Math.PI * 2)
         ctx.fill()
 
-    
+        // Core dot
         ctx.globalAlpha = Math.max(0, Math.min(1, currentOpacity + 0.3))
         ctx.fillStyle = p.color
         ctx.beginPath()
@@ -122,6 +124,7 @@ export default function ParticleBackground() {
         ctx.restore()
       })
 
+      // Draw connections between nearby particles
       for (let i = 0; i < particles.length; i++) {
         for (let j = i + 1; j < particles.length; j++) {
           const dx = particles[i].x - particles[j].x
